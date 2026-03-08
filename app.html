@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Questionnaire Tool</title>
+
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+</head>
+
+<body>
+
+<div id="root"></div>
+
+<script type="text/babel">
+
+function App() {
+
+  const [questions,setQuestions] = React.useState([])
+  const [reference,setReference] = React.useState("")
+  const [answers,setAnswers] = React.useState([])
+
+  const uploadQuestions = e => {
+
+    const reader = new FileReader()
+
+    reader.onload = event => {
+      const text = event.target.result
+      setQuestions(text.split("\n"))
+    }
+
+    reader.readAsText(e.target.files[0])
+  }
+
+  const uploadReference = e => {
+
+    const reader = new FileReader()
+
+    reader.onload = event => {
+      setReference(event.target.result.toLowerCase())
+    }
+
+    reader.readAsText(e.target.files[0])
+  }
+
+  const generateAnswers = () => {
+
+    const result = questions.map(q => {
+
+      let answer="Not found in references"
+      let citation="None"
+
+      if(reference.includes(q.split(" ")[0].toLowerCase()))
+      {
+        answer="Answer found based on reference"
+        citation="reference file"
+      }
+
+      return {question:q,answer,citation}
+
+    })
+
+    setAnswers(result)
+
+  }
+
+  return (
+
+    <div style={{width:"600px",margin:"auto"}}>
+
+      <h2>AI Questionnaire Tool</h2>
+
+      <h3>Upload Questionnaire</h3>
+      <input type="file" onChange={uploadQuestions}/>
+
+      <h3>Upload Reference Document</h3>
+      <input type="file" onChange={uploadReference}/>
+
+      <br/><br/>
+
+      <button onClick={generateAnswers}>Generate Answers</button>
+
+      <hr/>
+
+      {answers.map((a,i)=>(
+        <div key={i}>
+
+          <b>Question:</b> {a.question}
+
+          <br/>
+
+          <textarea
+            value={a.answer}
+            onChange={e=>{
+              const copy=[...answers]
+              copy[i].answer=e.target.value
+              setAnswers(copy)
+            }}
+          />
+
+          <p>Citation: {a.citation}</p>
+
+        </div>
+      ))}
+
+    </div>
+
+  )
+
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>)
+
+</script>
+
+</body>
+</html>
